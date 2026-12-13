@@ -13,8 +13,8 @@ button.sec{background:#fff;color:#0b5cad}.opt{display:block;width:100%;text-alig
 </style></head><body><main>
 <h1>Examen de Legionella para Técnicos — NC Plagas</h1>
 <p class="sub">Evaluación técnica · RD 487/2022 modificado por RD 614/2024 · Guías PPCL Illes Balears y PSL Generalitat Valenciana · PRL y productos químicos (SEAG0212)</p>
-<div class="card"><strong>Instrucciones:</strong> 40 preguntas tipo test en 5 bloques. Al pulsar una opción, la respuesta correcta se marcará en verde, la elegida incorrecta en rojo y verás una explicación breve con su referencia. Cada acierto suma 1 punto; errores y blancos, 0. Tiempo orientativo: 60 minutos. Al finalizar obtendrás tu nota sobre 10 y el resultado por bloques.</div>
-<div class="card"><label for="nombre">Nombre y apellidos del técnico</label><input type="text" id="nombre" autocomplete="name" placeholder="Escribe tu nombre antes de empezar"><p class="src">Al finalizar, tu resultado se registrará automáticamente con este nombre.</p></div>
+<div class="card"><strong>Instrucciones:</strong> 40 preguntas tipo test en 5 bloques. Al pulsar una opción, la respuesta correcta se marcará en verde, la elegida incorrecta en rojo y verás una explicación breve con su referencia. Cada acierto suma 1 punto; errores y blancos, 0. Tiempo orientativo: 60 minutos. Al finalizar obtendrás tu nota sobre 10 y el resultado por bloques.<p style="margin:10px 0 0;padding:10px 12px;background:#fff4e5;border-left:4px solid #d97706;border-radius:8px"><strong>Importante: es obligatorio escribir tu nombre y apellidos.</strong> Sin nombre no se podrá finalizar ni enviar el examen, y no se mostrará la nota.</p></div>
+<div class="card"><label for="nombre">Nombre y apellidos del técnico (obligatorio)</label><input type="text" id="nombre" autocomplete="name" required aria-required="true" placeholder="Escribe tu nombre antes de empezar"><p class="src">Sin nombre no se podrá finalizar ni enviar el examen. Al finalizar, tu resultado se registrará automáticamente con este nombre.</p></div>
 <div id="quiz"></div>
 <div class="card"><button id="finish">Finalizar examen</button><button id="reset" class="sec">Reiniciar</button></div>
 <div class="card" id="result" aria-live="polite"></div>
@@ -63,7 +63,7 @@ function registrar(nombre,nota,ok,wrong,blank,tiempo,per){
 }
 document.getElementById('finish').onclick=()=>{
  const nombre=document.getElementById('nombre').value.trim();
- if(!nombre){alert('Escribe tu nombre y apellidos antes de finalizar, para que el resultado quede registrado.');document.getElementById('nombre').focus();window.scrollTo({top:0,behavior:'smooth'});return;}
+ if(!nombre){document.getElementById('result').style.display='none';alert('Es obligatorio escribir tu nombre y apellidos. Sin nombre no se puede finalizar ni enviar el examen, y no se mostrará la nota.');document.getElementById('nombre').focus();window.scrollTo({top:0,behavior:'smooth'});return;}
  let ok=0,wrong=0,blank=0; const per={};
  Q.forEach((item,i)=>{per[item.b]=per[item.b]||{ok:0,total:0};per[item.b].total++;
   if(answers[i]===null)blank++;else if(answers[i]===item.a){ok++;per[item.b].ok++;}else wrong++;});
