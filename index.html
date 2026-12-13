@@ -9,7 +9,7 @@ main{max-width:860px;margin:0 auto;padding:20px 16px 48px}h1{font-size:1.7rem;li
 button.sec{background:#fff;color:#0b5cad}.opt{display:block;width:100%;text-align:left;background:#fff;color:#17202a;border:1px solid #cbd5df;margin:8px 0;padding:12px}
 .opt.correct{background:#e2f4e5;border-color:#1e8e3e}.opt.wrong{background:#fde8e8;border-color:#c5221f}.opt:disabled{opacity:1;cursor:default}
 .exp{display:none;background:#eef5fb;border-left:4px solid #0b5cad;padding:10px 12px;margin-top:10px;border-radius:6px}.src{color:#445;font-size:.92em}
-#result{display:none}input[type=text]{font:inherit;width:100%;padding:12px;border:1px solid #cbd5df;border-radius:10px;margin-top:8px}label{font-weight:700}.big{font-size:2rem;font-weight:800}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dde;padding:8px;text-align:left}
+#result{display:none}.meta-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}@media (max-width:640px){.meta-grid{grid-template-columns:1fr}}input[type=date],input[type=text]{font:inherit;width:100%;padding:12px;border:1px solid #cbd5df;border-radius:10px;margin-top:8px}label{font-weight:700}.big{font-size:2rem;font-weight:800}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dde;padding:8px;text-align:left}
 
 .exam-hero{position:relative;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:26px;background:#fff;border:1px solid #d9e0e7;border-radius:16px;padding:26px 28px 24px;margin:16px 0;box-shadow:0 6px 24px rgba(15,40,70,.08);overflow:hidden}
 .exam-hero::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,#0b5cad,#14a3a3)}
@@ -34,7 +34,7 @@ button.sec{background:#fff;color:#0b5cad}.opt{display:block;width:100%;text-alig
 </div>
 </header>
 <div class="card"><strong>Instrucciones:</strong> 40 preguntas tipo test en 5 bloques. Al pulsar una opción, la respuesta correcta se marcará en verde, la elegida incorrecta en rojo y verás una explicación breve con su referencia. Cada acierto suma 1 punto; errores y blancos, 0. Tiempo orientativo: 60 minutos. Al finalizar obtendrás tu nota sobre 10 y el resultado por bloques.<p style="margin:10px 0 0;padding:10px 12px;background:#fff4e5;border-left:4px solid #d97706;border-radius:8px"><strong>Importante: es obligatorio escribir tu nombre y apellidos.</strong> Sin nombre no se podrá finalizar ni enviar el examen, y no se mostrará la nota.</p></div>
-<div class="card"><label for="nombre">Nombre y apellidos del técnico (obligatorio)</label><input type="text" id="nombre" autocomplete="name" required aria-required="true" placeholder="Escribe tu nombre antes de empezar"><p class="src">Sin nombre no se podrá finalizar ni enviar el examen. Al finalizar, tu resultado se registrará automáticamente con este nombre.</p></div>
+<div class="card meta-grid"><div class="field"><label for="nombre">Nombre y apellidos del técnico (obligatorio)</label><input type="text" id="nombre" autocomplete="name" required aria-required="true" placeholder="Escribe tu nombre antes de empezar"><p class="src">Sin nombre no se podrá finalizar ni enviar el examen. Al finalizar, tu resultado se registrará automáticamente con este nombre.</p></div><div class="field"><label for="fecha">Fecha</label><input type="date" id="fecha"></div></div>
 <div id="quiz"></div>
 <div class="card"><button id="finish">Finalizar examen</button><button id="reset" class="sec">Reiniciar</button></div>
 <div class="card" id="result" aria-live="polite"></div>
@@ -90,11 +90,14 @@ document.getElementById('finish').onclick=()=>{
  const nota=(ok/Q.length*10).toFixed(2).replace('.',',');
  let rows=Object.keys(per).map(b=>'<tr><td>'+BLOCKS[b]+'</td><td>'+per[b].ok+' / '+per[b].total+'</td></tr>').join('');
  const r=document.getElementById('result');r.style.display='block';
- r.innerHTML='<h2>Resultado final</h2><p><strong>'+nombre.replace(/</g,'&lt;')+'</strong></p><p class="big">'+nota+' / 10</p><p>Aciertos: '+ok+' / '+Q.length+' · Errores: '+wrong+' · En blanco: '+blank+' · Tiempo: '+fmt(Date.now()-start)+'</p><table><tr><th>Bloque</th><th>Aciertos</th></tr>'+rows+'</table>';
+ r.innerHTML='<h2>Resultado final</h2><p><strong>'+nombre.replace(/</g,'&lt;')+'</strong>'+(fechaExamen()?' · Fecha: '+fechaExamen():'')+'</p><p class="big">'+nota+' / 10</p><p>Aciertos: '+ok+' / '+Q.length+' · Errores: '+wrong+' · En blanco: '+blank+' · Tiempo: '+fmt(Date.now()-start)+'</p><table><tr><th>Bloque</th><th>Aciertos</th></tr>'+rows+'</table>';
  r.innerHTML+='<p id="registro" class="src">Registrando tu resultado…</p>';
  if(!enviado){enviado=true;registrar(nombre,nota,ok,wrong,blank,fmt(Date.now()-start),per).then(()=>{document.getElementById('registro').textContent='Resultado registrado correctamente.';}).catch(()=>{enviado=false;document.getElementById('registro').textContent='No se ha podido registrar el resultado. Comprueba tu conexión y pulsa Finalizar examen otra vez.';});}
  r.scrollIntoView({behavior:'smooth'});
 };
 document.getElementById('reset').onclick=()=>{answers=new Array(Q.length).fill(null);start=Date.now();enviado=false;document.getElementById('result').style.display='none';render();window.scrollTo({top:0,behavior:'smooth'});};
+function hoyISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fechaExamen(){const v=document.getElementById('fecha').value;if(!v)return '';const [y,m,d]=v.split('-');return d+'/'+m+'/'+y;}
+document.getElementById('fecha').value=hoyISO();
 render();
 </script></body></html>
